@@ -1,0 +1,16 @@
+{
+  "name": "hearth",
+  "version": "0.1.0",
+  "description": "Hearth: a winter safety companion for people on chemotherapy and their caregivers.",
+  "scripts": {
+    "test": "node --test",
+    "icons": "node scripts/build-assets.mjs"
+  },
+  "license": "MIT",
+  "type": "module",
+  "devDependencies": {
+    "@fontsource/atkinson-hyperlegible-mono": "^5.3.1",
+    "@fontsource/atkinson-hyperlegible-next": "^5.3.1",
+    "@phosphor-icons/core": "^2.1.1"
+  }
+}

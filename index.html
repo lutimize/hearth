@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hearth: winter safety for people on chemotherapy</title>
+<meta name="description" content="Log your temperature and CDC infection signs, see your low white-cell and cold-sensitive days next to the week's weather, and print a fridge card with your care team's numbers.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/atkinson-hyperlegible-next-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="#top" aria-label="Hearth, home"><svg class="ic brand-ic" aria-hidden="true"><use href="assets/icons.svg#i-fire-fill"/></svg>Hearth</a>
+    <nav aria-label="Sections">
+      <a href="#checkin">Check in</a>
+      <a href="#week">Week</a>
+      <a href="#history">History</a>
+      <a href="#card">Fridge card</a>
+      <a href="#sources">Sources</a>
+    </nav>
+    <div class="unit" role="group" aria-label="Temperature unit">
+      <button type="button" data-unit="F" aria-pressed="true">°F</button>
+      <button type="button" data-unit="C" aria-pressed="false">°C</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div id="example-banner" class="example-banner" hidden>
+    <span>You are looking at <b>example data</b> for a made-up person. Nothing here is real.</span>
+    <button type="button" class="btn ghost small" id="clear-example">Clear example</button>
+  </div>
+
+  <section id="top" class="today" aria-labelledby="status-head">
+    <div class="today-main">
+      <p class="dateline" id="dateline"></p>
+      <h1 id="status-head">Winter chemo days, a little safer.</h1>
+      <p class="lede" id="status-sub">Log your temperature and infection signs. Hearth tells you when CDC guidance says to call your care team, and plans the week around your treatment and the weather.</p>
+      <div class="call-row" id="call-row" hidden></div>
+      <ul class="today-notes" id="today-notes"></ul>
+      <div class="cta-row" id="start-row">
+        <a class="btn primary" href="#setup">Set up my cycle<svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-arrow-right"/></svg></a>
+        <button type="button" class="btn ghost" id="load-example">Show an example</button>
+      </div>
+    </div>
+
+    <form class="checkin" id="checkin" novalidate aria-labelledby="checkin-h">
+      <h2 id="checkin-h"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-thermometer-simple"/></svg>Check in</h2>
+      <div class="field">
+        <label for="temp">Temperature <span class="muted" id="temp-unit-label">(°F)</span></label>
+        <div class="temp-row">
+          <input id="temp" name="temp" inputmode="decimal" autocomplete="off" placeholder="e.g. 98.6" aria-describedby="temp-help temp-err">
+          <span class="temp-unit" id="temp-unit" aria-hidden="true">°F</span>
+        </div>
+        <p class="help" id="temp-help">Leave empty if you have no reading.</p>
+        <p class="err" id="temp-err" role="alert"></p>
+      </div>
+      <fieldset class="signs">
+        <legend>Any of these since your last check-in?</legend>
+        <div class="sign-grid" id="sign-grid"></div>
+      </fieldset>
+      <div class="field">
+        <label for="note">Note <span class="muted">(optional)</span></label>
+        <input id="note" name="note" autocomplete="off" maxlength="200">
+      </div>
+      <button class="btn primary wide" type="submit">Save check-in</button>
+      <div class="result" id="result" role="status" aria-live="polite" hidden></div>
+    </form>
+  </section>
+
+  <section id="week" class="week" aria-labelledby="week-h">
+    <div class="sec-head">
+      <h2 id="week-h">Your week ahead</h2>
+      <p class="sec-lede">Your treatment days and the forecast, side by side, so errands land on the day with the fewest flags.</p>
+    </div>
+
+    <form class="setup" id="setup" aria-label="Treatment cycle and place">
+      <div class="field">
+        <label for="last-dose">Last treatment date</label>
+        <input type="date" id="last-dose">
+      </div>
+      <div class="field">
+        <label for="cycle-len">Repeats every</label>
+        <select id="cycle-len">
+          <option value="7">7 days</option>
+          <option value="14">14 days</option>
+          <option value="21" selected>21 days</option>
+          <option value="28">28 days</option>
+          <option value="0">Does not repeat</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="low-start">Low white-cell days</label>
+        <div class="range-row">
+          <input type="number" id="low-start" min="1" max="27" value="7" aria-label="First low day after treatment">
+          <span>to</span>
+          <input type="number" id="low-end" min="1" max="27" value="12" aria-label="Last low day after treatment">
+        </div>
+        <p class="help">Days after treatment. CDC says often 7 to 12; use your team's days if they gave you others.</p>
+      </div>
+      <div class="field check">
+        <input type="checkbox" id="cold-sens">
+        <label for="cold-sens">My care team said my treatment makes me sensitive to cold (for example oxaliplatin)</label>
+      </div>
+      <div class="field place">
+        <label for="place-q">Town for the forecast</label>
+        <div class="place-row">
+          <input id="place-q" autocomplete="off" placeholder="e.g. Minneapolis">
+          <button type="button" class="btn ghost" id="place-go"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-magnifying-glass"/></svg>Find</button>
+        </div>
+        <div class="place-results" id="place-results"></div>
+        <p class="help" id="place-now"></p>
+      </div>
+    </form>
+
+    <div class="best" id="best" hidden></div>
+    <div class="days" id="days" aria-live="polite"></div>
+    <dl class="legend" id="legend" hidden>
+      <div class="low"><dt><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-users-three"/></svg>Low white-cell day</dt><dd>Skip crowds and anyone who is sick. Wash your hands often. <a href="#sources">NCI</a></dd></div>
+      <div class="cold"><dt><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-snowflake"/></svg>Cold-sensitive day</dt><dd>No cold drinks, cold air or cold objects. Go outside only if you must. <a href="#sources">MedlinePlus</a></dd></div>
+      <div class="icy"><dt><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-warning"/></svg>Ice, snow, below freezing</dt><dd>Treatment can numb your feet and upset your balance. Take care to prevent falls. <a href="#sources">NCI</a></dd></div>
+      <div class="bitter"><dt><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-thermometer-simple"/></svg>Bitter wind chill</dt><dd>Feels like 14 °F (-10 °C) or colder. Cover hands and feet.</dd></div>
+    </dl>
+    <p class="help wx-credit" id="wx-credit" hidden>Forecast: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). The town name and its coordinates are the only things sent.</p>
+  </section>
+
+  <section id="history" class="history" aria-labelledby="history-h">
+    <div class="sec-head">
+      <h2 id="history-h">Check-in history</h2>
+      <p class="sec-lede">Bring this to your next appointment, or download it.</p>
+    </div>
+    <div class="history-grid">
+      <figure class="chart" id="chart" aria-label="Temperatures from your check-ins"></figure>
+      <div class="log">
+        <ol class="log-list" id="log-list"></ol>
+        <div class="log-actions">
+          <button type="button" class="btn ghost small" id="export"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-download-simple"/></svg>Download CSV</button>
+          <button type="button" class="btn ghost small danger" id="clear-all"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-trash"/></svg>Delete all data</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="card" class="cardsec" aria-labelledby="card-h">
+    <div class="card-form">
+      <h2 id="card-h">Fridge card</h2>
+      <p class="sec-lede">One page for the fridge door, so anyone at home knows the fever line and who to call, even at 3 a.m.</p>
+      <div class="field">
+        <label for="who">Name on the card <span class="muted">(optional)</span></label>
+        <input id="who" autocomplete="off" maxlength="60">
+      </div>
+      <div class="field">
+        <label for="tel-day">Care team, office hours</label>
+        <input id="tel-day" type="tel" autocomplete="off" maxlength="40">
+      </div>
+      <div class="field">
+        <label for="tel-night">Care team, nights and weekends</label>
+        <input id="tel-night" type="tel" autocomplete="off" maxlength="40">
+        <p class="help">CDC: know which number to call when the office is open and when it is closed.</p>
+      </div>
+      <button type="button" class="btn primary" id="print"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-printer"/></svg>Print card</button>
+    </div>
+    <article class="fridge" id="fridge" aria-label="Fridge card preview"></article>
+  </section>
+
+  <section id="sources" class="sources" aria-labelledby="sources-h">
+    <h2 id="sources-h">Where every rule comes from</h2>
+    <ul class="source-list" id="source-list"></ul>
+    <div class="limits">
+      <h3>What Hearth is not</h3>
+      <p>Hearth does not diagnose anything and does not know your blood counts. It repeats public guidance from CDC, NCI and MedlinePlus. Your care team's instructions always come first. In an emergency, call your local emergency number.</p>
+      <h3>Your data</h3>
+      <p><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-lock-simple"/></svg>Everything you type stays in this browser (localStorage). There is no account and no server. Only the town you search goes to the forecast service.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Hearth is a student project for the CodeTheCure Winter Hackathon. Open source, MIT license. Not medical advice.</p>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
