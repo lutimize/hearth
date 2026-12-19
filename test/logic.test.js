@@ -118,6 +118,13 @@ test('forecast URL asks for the daily fields the planner reads', () => {
   for (const k of ['temperature_2m_min', 'apparent_temperature_min', 'snowfall_sum', 'weather_code']) assert.match(u.searchParams.get('daily'), new RegExp(k));
 });
 
+test('forecast covers the browser week when the town is a day behind or ahead', () => {
+  // Open-Meteo dates are the town's local days; at 14:00 in Seoul it is still yesterday in Minneapolis.
+  const u = new URL(forecastUrl(44.98, -93.26));
+  assert.equal(u.searchParams.get('past_days'), '1');
+  assert.equal(u.searchParams.get('forecast_days'), '8');
+});
+
 test('CSV export escapes quotes and records the guidance level', () => {
   const csv = toCsv([{ at: '2026-12-19T08:00', value: 100.6, unit: 'F', symptoms: ['chills'], note: 'felt "off"' }]);
   assert.match(csv, /"felt ""off"""/);

@@ -165,7 +165,8 @@ export function parseDaily(daily) {
 
 export function forecastUrl(lat, lon) {
   const q = new URLSearchParams({
-    latitude: lat.toFixed(3), longitude: lon.toFixed(3), timezone: 'auto', forecast_days: '7',
+    // dates come in the town's time zone: one extra day on each side keeps the browser's 7 days covered
+    latitude: lat.toFixed(3), longitude: lon.toFixed(3), timezone: 'auto', past_days: '1', forecast_days: '8',
     daily: 'weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_min,precipitation_sum,snowfall_sum',
   });
   return `https://api.open-meteo.com/v1/forecast?${q}`;
